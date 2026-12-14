@@ -30,7 +30,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,x86_64-linux-android
-      - uses: android-actions/setup-android@v3
       - run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
       - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin libwebkit2gtk-4.1-dev libayatana-appindicator3-dev
       - working-directory: client
@@ -38,6 +37,7 @@ jobs:
           NDK_HOME: /usr/local/lib/android/sdk/ndk/27.2.12479018
         run: |
           npm install
+          node -e 'const fs=require("fs");const p="src-tauri/tauri.conf.json";const c=JSON.parse(fs.readFileSync(p));c.version="0.1."+process.env.GITHUB_RUN_NUMBER;fs.writeFileSync(p,JSON.stringify(c))'
           mkdir -p src-tauri/icons
           rsvg-convert -w 1024 -h 1024 www/logo.svg -o /tmp/logo.png
           npx tauri icon /tmp/logo.png
@@ -61,17 +61,17 @@ jobs:
       - working-directory: client
         run: |
           npm install
+          node -e 'const fs=require("fs");const p="src-tauri/tauri.conf.json";const c=JSON.parse(fs.readFileSync(p));c.version="0.1."+process.env.GITHUB_RUN_NUMBER;fs.writeFileSync(p,JSON.stringify(c))'
           mkdir -p src-tauri/icons
           rsvg-convert -w 1024 -h 1024 www/logo.svg -o /tmp/logo.png
           npx tauri icon /tmp/logo.png
           npx tauri ios init --ci
-          find src-tauri/gen/apple -name '*.xcodeproj'
-          PROJECT=$(find src-tauri/gen/apple -name '*.xcodeproj' | head -1)
-          xcodebuild -list -project "$PROJECT"
-          SCHEME=$(xcodebuild -list -json -project "$PROJECT" | python3 -c 'import json,sys; print(json.load(sys.stdin)["project"]["schemes"][0])')
-          xcodebuild -project "$PROJECT" -scheme "$SCHEME" -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath "$PWD/build-ios" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
+          export CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          npx tauri ios build --debug --target aarch64 --ci
+          APP=$(find src-tauri/gen/apple -type d -name '*.app' | head -1)
+          test -n "$APP"
           mkdir -p Payload
-          cp -R "$(find build-ios/Build/Products/Release-iphoneos -maxdepth 1 -name '*.app' | head -1)" Payload/
+          cp -R "$APP" Payload/
           zip -qr Avenzia-Social.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
