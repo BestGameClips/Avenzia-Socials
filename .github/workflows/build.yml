@@ -68,9 +68,18 @@ jobs:
           rsvg-convert -w 1024 -h 1024 www/logo.svg -o /tmp/logo.png
           npx tauri icon /tmp/logo.png
           npx tauri ios init --ci
+          python3 - <<'PY'
+          from pathlib import Path
+          for p in Path("src-tauri/gen/apple").rglob("project.pbxproj"):
+              s=p.read_text()
+              import re
+              s=re.sub(r'CODE_SIGN_STYLE = [^;]+;', 'CODE_SIGN_STYLE = Manual;', s)
+              s=s.replace('buildSettings = {', 'buildSettings = {\n CODE_SIGNING_ALLOWED = NO;\n CODE_SIGNING_REQUIRED = NO;')
+              p.write_text(s)
+          PY
           export CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
-          npx tauri ios build --debug --target aarch64 --ci
-          APP=$(find src-tauri/gen/apple -type d -name '*.app' | head -1)
+          npx tauri ios build --debug --target aarch64 --ci || echo "Checking for built app after export"
+          APP=$(find src-tauri/gen/apple -type d -path '*iphoneos*' -name '*.app' | head -1)
           test -n "$APP"
           mkdir -p Payload
           cp -R "$APP" Payload/
