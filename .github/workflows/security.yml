@@ -1,0 +1,21 @@
+name: Dépendances et contrat
+on:
+  workflow_call:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: shivammathur/setup-php@d52fc211a0436f8839a587b3b5b8efddab4744ea
+        with:
+          php-version: '8.4'
+          coverage: none
+      - run: composer audit --locked --working-dir=apps/cms
+      - run: npm audit --prefix apps/desktop
+      - run: npx --yes @redocly/cli@2.91.0 lint --config packages/api-contract/redocly.yaml packages/api-contract/openapi.json

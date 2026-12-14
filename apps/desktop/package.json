@@ -1,0 +1,12 @@
+{
+  "name": "@avenzia/desktop",
+  "version": "0.1.0-alpha",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "tauri": "tauri"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.9.6"
+  }
+}

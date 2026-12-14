@@ -1,0 +1,13 @@
+:root {
+  --background: #09090F;
+  --background-alt: #101017;
+  --surface: #171722;
+  --surface-elevated: #242430;
+  --primary: #7C3AED;
+  --accent: #A78BFA;
+  --text: #F5F5FA;
+  --text-secondary: #A1A1AA;
+  --success: #23A559;
+  --warning: #F0B232;
+  --danger: #ED4245;
+}

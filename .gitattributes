@@ -1,0 +1,2 @@
+SPECIFICATION.md whitespace=-blank-at-eol
+*.bat text eol=crlf

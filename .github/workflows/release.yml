@@ -1,0 +1,24 @@
+name: Vérification des builds candidats
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+permissions:
+  contents: read
+jobs:
+  integration:
+    uses: ./.github/workflows/integration-tests.yml
+  security:
+    uses: ./.github/workflows/security.yml
+  cms:
+    needs: [integration, security]
+    uses: ./.github/workflows/build-cms.yml
+  windows:
+    needs: [integration, security]
+    uses: ./.github/workflows/build-windows.yml
+  android:
+    needs: [integration, security]
+    uses: ./.github/workflows/build-android.yml
+  ios:
+    needs: [integration, security]
+    uses: ./.github/workflows/build-ios.yml
