@@ -37,4 +37,4 @@ Les rôles granulaires, la modération avancée, les vérifications de compte, l
 
 - Docker Compose démarre Laravel et MariaDB sur le PC. Vérifications dans Chromium après une installation neuve et après redémarrage, avec échange Web/API et conservation de l’instance.
 - L’APK Android debug accepte l’adresse hôte de l’émulateur. Compilation GitHub Actions et inspection locale du manifeste vérifiées. L’installation sur l’émulateur du PC reste à faire.
-- La passerelle HTTPS LAN et la page Safari `/ios` sont prévues pour AltStore. L’installation et la signature personnelle se font sur l’iPhone avec AltServer. [Guide local](docs/LOCAL.md) · [Guide iPhone](docs/IOS-ALTSTORE.md) · [Préparer le VPS](docs/VPS.md)
+- La passerelle HTTPS LAN et le lien Safari `/ios` vers AltStore ont été vérifiés en local. GitHub Actions a compilé la cible iPhoneOS ARM64 et validé l’archive IPA. La signature personnelle et l’installation sur iPhone se font avec AltServer. [Build IPA](https://github.com/BestGameClips/Avenzia-Socials/actions/runs/49340235012/artifacts/16783933143) [Guide local](docs/LOCAL.md) · [Guide iPhone](docs/IOS-ALTSTORE.md) · [Préparer le VPS](docs/VPS.md)
