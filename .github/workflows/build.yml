@@ -17,7 +17,7 @@ jobs:
           name: backend-linux
           path: backend/target/release/avenzia-backend
   android:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,11 +30,13 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: aarch64-linux-android,x86_64-linux-android
-      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+      - run: |
+          SDKMANAGER=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -1)
+          test -x "$SDKMANAGER"
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0" "ndk;27.2.12479018"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
       - run: sudo apt-get update && sudo apt-get install -y librsvg2-bin libwebkit2gtk-4.1-dev libayatana-appindicator3-dev
       - working-directory: client
-        env:
-          NDK_HOME: /usr/local/lib/android/sdk/ndk/27.2.12479018
         run: |
           npm install
           node -e 'const fs=require("fs");const p="src-tauri/tauri.conf.json";const c=JSON.parse(fs.readFileSync(p));c.version="0.1."+process.env.GITHUB_RUN_NUMBER;fs.writeFileSync(p,JSON.stringify(c))'
