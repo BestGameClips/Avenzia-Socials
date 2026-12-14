@@ -26,6 +26,11 @@ jobs:
         with:
           flutter-version: '3.44.5'
           channel: stable
+      - name: Configure Maven Central for Kotlin dependencies
+        run: |
+          gradle_init="${GRADLE_USER_HOME:-$HOME/.gradle}/init.d"
+          mkdir -p "$gradle_init"
+          cp ../../scripts/build/gradle-maven-central.init.gradle "$gradle_init/avenzia-maven-central.gradle"
       - run: flutter pub get --enforce-lockfile
       - if: github.event_name != 'workflow_dispatch' || !inputs.signed
         run: flutter build apk --debug

@@ -1,0 +1,12 @@
+// The Flutter included build resolves Kotlin from the plugin portal.
+// Use Maven Central's alternate hostname directly for that group.
+gradle.beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven {
+            url = URI.create('https://repo1.maven.org/maven2/')
+            content { includeGroupByRegex('org\\.jetbrains(\\..*)?') }
+        }
+        google()
+        gradlePluginPortal()
+    }
+}
