@@ -9,6 +9,12 @@ Messagerie communautaire pour le Web, Windows, iOS et Android. Un CMS Laravel et
 | `apps/mobile` | Client Flutter Android et iOS |
 | `packages` | Contrat OpenAPI et tokens graphiques partagés |
 
+## Développement sur ton PC
+
+Démarre le Web, l’API et MariaDB avec `docker compose up --build -d --wait` depuis la racine du dépôt. L’assistant est accessible sur [http://localhost:3000/install](http://localhost:3000/install).
+
+[Guide local, Codex et Android Emulator](docs/LOCAL.md) · [Préparer un VPS](docs/VPS.md)
+
 ## CMS
 
 Compiler le paquet avec `scripts/build/cms.sh` (PHP 8.3+, Composer, Node 22 et zip). Installer le ZIP selon [le guide d’hébergement](docs/HOSTING.md).

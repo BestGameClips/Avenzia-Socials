@@ -267,7 +267,9 @@ class _AvenziaAppState extends State<AvenziaApp> with WidgetsBindingObserver {
                     if (chooseInstance)
                       field(
                         address,
-                        'Adresse HTTPS de l’instance',
+                        AvenziaApi.supportsEmulatorHttp
+                            ? 'Adresse de l’instance (HTTPS ou http://10.0.2.2)'
+                            : 'Adresse HTTPS de l’instance',
                         type: TextInputType.url,
                       )
                     else ...[

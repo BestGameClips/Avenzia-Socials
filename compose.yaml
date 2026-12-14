@@ -1,0 +1,51 @@
+services:
+  web:
+    build: ./infrastructure/docker
+    working_dir: /app
+    environment:
+      APP_ENV: local
+      APP_DEBUG: "false"
+      APP_URL: http://localhost:${AVENZIA_PORT:-3000}
+      APP_LOCALE: fr
+      SESSION_SECURE_COOKIE: "false"
+      COMPOSER_HOME: /var/cache/composer
+    volumes:
+      - ./apps/cms:/app
+      - vendor:/app/vendor
+      - bootstrap-cache:/app/bootstrap/cache
+      - storage:/app/storage
+      - composer-cache:/var/cache/composer
+    ports:
+      - "127.0.0.1:${AVENZIA_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@file_get_contents('http://127.0.0.1:3000/up') === false ? 1 : 0);"]
+      interval: 3s
+      timeout: 5s
+      start_period: 2m
+      retries: 10
+
+  db:
+    image: mariadb:11.8.9
+    environment:
+      MARIADB_DATABASE: avenzia
+      MARIADB_USER: avenzia
+      MARIADB_PASSWORD: avenzia-local-dev
+      MARIADB_ROOT_HOST: localhost
+      MARIADB_ROOT_PASSWORD: avenzia-root-local-dev
+    volumes:
+      - database:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  vendor:
+  bootstrap-cache:
+  storage:
+  composer-cache:
+  database:
