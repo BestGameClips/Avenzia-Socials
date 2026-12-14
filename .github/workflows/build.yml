@@ -78,18 +78,32 @@ jobs:
               p.write_text(s)
           PY
           export CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
-          npx tauri ios build --debug --target aarch64 --ci || echo "Checking for built app after export"
-          APP=$(find src-tauri/gen/apple -type d -path '*iphoneos*' -name '*.app' | head -1)
+          set +e
+          npx tauri ios build --debug --target aarch64 --ci 2>&1 | tee /tmp/avenzia-ios-build.log
+          BUILD_STATUS=${PIPESTATUS[0]}
+          set -e
+          if [ "$BUILD_STATUS" -ne 0 ]; then
+            grep -q 'exportArchive No Team Found in Archive' /tmp/avenzia-ios-build.log
+          fi
+          APP=$(find "$HOME/Library/Developer/Xcode/DerivedData" "$PWD/src-tauri/gen/apple" -type d -path '*/Build/Products/*iphoneos/Avenzia Social.app' -print -quit)
           test -n "$APP"
+          test -f "$APP/Info.plist"
+          EXEC=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")
+          test -s "$APP/$EXEC"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = com.avenzia.social
+          lipo -verify_arch arm64 "$APP/$EXEC"
+          /usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$APP/Info.plist" | grep -x iPhoneOS
           mkdir -p Payload
-          cp -R "$APP" Payload/
-          zip -qr Avenzia-Social.ipa Payload
+          ditto "$APP" "Payload/Avenzia Social.app"
+          ditto -c -k --keepParent Payload Avenzia-Social.ipa
+          unzip -t Avenzia-Social.ipa
       - uses: actions/upload-artifact@v4
         with:
           name: ios-unsigned
           path: client/Avenzia-Social.ipa
   release:
     needs: [backend, android, ios]
+    if: ${{ always() && !cancelled() && (needs.android.result == 'success' || needs.ios.result == 'success') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -102,9 +116,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir dist
-          cp artifacts/backend-linux/avenzia-backend dist/
+          if [ -f artifacts/backend-linux/avenzia-backend ]; then cp artifacts/backend-linux/avenzia-backend dist/; fi
+          if [ -d artifacts/android-test ]; then find artifacts/android-test -name '*.apk' -exec cp {} dist/ \; ; fi
+          if [ -f artifacts/ios-unsigned/Avenzia-Social.ipa ]; then
           cp artifacts/ios-unsigned/Avenzia-Social.ipa dist/
-          find artifacts/android-test -name '*.apk' -exec cp {} dist/ \;
           python3 - <<'PY'
           import json, os, datetime
           tag="build-"+os.environ["GITHUB_RUN_NUMBER"]
@@ -113,5 +128,6 @@ jobs:
           data={"name":"Avenzia Social","identifier":"com.avenzia.source","apps":[{"name":"Avenzia Social","bundleIdentifier":"com.avenzia.social","developerName":"Avenzia","localizedDescription":"Experimental messaging client","iconURL":"https://raw.githubusercontent.com/BestGameClips/Avenzia-Socials/main/client/www/logo.svg","versions":[{"version":version,"date":datetime.datetime.now(datetime.timezone.utc).isoformat(),"downloadURL":base+"Avenzia-Social.ipa","size":os.path.getsize("dist/Avenzia-Social.ipa")}]}],"news":[]}
           json.dump(data,open("dist/altstore-source.json","w"))
           PY
+          fi
           (cd dist && sha256sum * > checksums.sha256)
           gh release create "build-$GITHUB_RUN_NUMBER" dist/* --target "$GITHUB_SHA" --prerelease --title "Avenzia preview $GITHUB_RUN_NUMBER" --generate-notes
