@@ -4,3 +4,5 @@
 *.jks
 *.p12
 *.mobileprovision
+
+/avenzia-local-ca.crt

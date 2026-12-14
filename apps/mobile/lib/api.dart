@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 typedef Json = Map<String, dynamic>;
 
 class ApiFailure implements Exception {
@@ -22,16 +24,26 @@ class AvenziaApi {
   final HttpClient _client;
   String? token;
 
+  static bool get supportsEmulatorHttp => kDebugMode && Platform.isAndroid;
+
   static Uri parseInstance(String value) {
     final uri = Uri.tryParse(value.trim());
+    final emulatorHttp =
+        supportsEmulatorHttp &&
+        uri?.scheme == 'http' &&
+        uri?.host == '10.0.2.2';
     if (uri == null ||
-        uri.scheme != 'https' ||
+        (uri.scheme != 'https' && !emulatorHttp) ||
         uri.host.isEmpty ||
         uri.userInfo.isNotEmpty ||
         (uri.path.isNotEmpty && uri.path != '/') ||
         uri.hasQuery ||
         uri.hasFragment) {
-      throw const ApiFailure('Indiquez l’origine HTTPS de l’instance.');
+      throw ApiFailure(
+        supportsEmulatorHttp
+            ? 'Indiquez l’origine HTTPS de l’instance ou l’adresse locale http://10.0.2.2.'
+            : 'Indiquez l’origine HTTPS de l’instance.',
+      );
     }
     return uri;
   }
