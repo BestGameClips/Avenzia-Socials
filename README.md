@@ -22,4 +22,4 @@ Pour développer, installer les dépendances Composer dans `apps/cms`, générer
 - Mobile `cd apps/mobile && flutter pub get && flutter analyze && flutter test`. Android `flutter build apk --debug`. iOS sur macOS avec Xcode `flutter build ios --simulator`.
 - Contrat `npx --yes @redocly/cli@2.91.0 lint --config packages/api-contract/redocly.yaml packages/api-contract/openapi.json`.
 
-Les builds debug servent aux vérifications techniques. Consulter [PROGRESS.md](PROGRESS.md) pour l’état des paquets, signatures et critères d’alpha.
+Les builds debug servent aux vérifications techniques. Pour un IPA de distribution, ouvrir `apps/mobile/ios/Runner.xcworkspace` dans Xcode, configurer l’équipe et le profil pour `com.avenzia.socials`, puis exécuter `flutter build ipa --build-name 0.1.0 --export-options-plist <ExportOptions.plist>` depuis `apps/mobile`. Consulter [PROGRESS.md](PROGRESS.md) pour l’état des paquets, signatures et critères d’alpha.

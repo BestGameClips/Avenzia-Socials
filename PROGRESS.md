@@ -22,10 +22,10 @@ La branche `codex/avenzia-alpha` part de `30b8b19` et remplace les fichiers du p
 | Chromium | Installation via l’assistant, panel, échange Web vers client API puis retour par polling, thème persistant, largeur mobile et déconnexion |
 | Contrat | OpenAPI 3.1 validé avec Redocly |
 | Workflows | Syntaxe vérifiée avec actionlint |
-| Flutter | Analyse sans erreur et 3 tests réussis. APK local interrompu au téléchargement de Gradle. |
+| Flutter | Analyse sans erreur et 3 tests réussis. APK local compilé et signature debug v2 vérifiée. |
 | CMS | ZIP de production vérifié par `unzip -t` |
 | Windows | Ressources Tauri compilées avec Node. Le contrôle Cargo Linux s’arrête sur les dépendances graphiques système. L’EXE reste à vérifier sur un runner Windows. |
-| iOS | Projet Xcode généré, workflow simulateur préparé. Le runner macOS et la signature Apple restent à vérifier. |
+| iOS | Build simulateur et ZIP réussis sur le runner macOS. Validation de la cible iPhone physique lancée ensuite. IPA conditionné à la signature Apple. |
 
 ## Périmètre restant
 
