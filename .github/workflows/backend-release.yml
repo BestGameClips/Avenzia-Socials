@@ -1,0 +1,22 @@
+name: Backend release
+on:
+  push:
+    branches: [main]
+    paths: ['backend/**', '.github/workflows/backend-release.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo build --release --manifest-path backend/Cargo.toml
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd backend/target/release
+          sha256sum avenzia-backend > avenzia-backend.sha256
+          gh release view backend-stable --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || gh release create backend-stable --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Backend stable channel" --prerelease
+          gh release upload backend-stable avenzia-backend avenzia-backend.sha256 --clobber --repo "$GITHUB_REPOSITORY"
