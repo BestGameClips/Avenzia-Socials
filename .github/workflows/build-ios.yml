@@ -23,9 +23,26 @@ jobs:
       - run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app "$RUNNER_TEMP/Avenzia-iOS-Simulator.zip"
       - name: Compiler la cible iPhone physique
         run: |
-          flutter build ios --release --no-codesign --build-name 0.1.0
+          flutter build ios --release --no-codesign --build-name 0.1.0 --build-number "$GITHUB_RUN_NUMBER"
           test -s build/ios/iphoneos/Runner.app/Runner
           xcrun lipo build/ios/iphoneos/Runner.app/Runner -verify_arch arm64
+      - name: Préparer l’IPA pour signature personnelle avec AltStore
+        run: |
+          set -euo pipefail
+          app=build/ios/iphoneos/Runner.app
+          plist="$app/Info.plist"
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$plist")" = com.avenzia.socials
+          test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$plist")" = iPhoneOS
+          payload="$(mktemp -d "$RUNNER_TEMP/avenzia-ipa.XXXXXX")"
+          mkdir -p "$payload/Payload"
+          ditto "$app" "$payload/Payload/Avenzia Socials.app"
+          ditto -c -k --keepParent "$payload/Payload" "$RUNNER_TEMP/Avenzia-iOS.ipa"
+          unzip -tq "$RUNNER_TEMP/Avenzia-iOS.ipa"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: avenzia-ios-altstore
+          path: ${{ runner.temp }}/Avenzia-iOS.ipa
+          if-no-files-found: error
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: avenzia-ios-simulator

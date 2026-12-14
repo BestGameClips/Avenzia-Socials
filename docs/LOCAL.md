@@ -50,6 +50,10 @@ Dans l’app de bureau, ajoute un projet local en ouvrant le dossier **Avenzia-S
 
 La fonction **Handoff** documentée déplace une conversation entre un checkout local et un worktree de l’app. Un nouveau chat dans le projet permet de reprendre ce travail Cloud sur ton PC à partir des fichiers du dépôt. [Documentation Codex](https://developers.openai.com/codex/app/worktrees)
 
+## iPhone
+
+Pour installer Avenzia depuis Safari avec AltServer et utiliser le serveur de ton PC sur l’iPhone, suis [le guide iOS et AltStore](IOS-ALTSTORE.md).
+
 ## Passer sur un VPS
 
 Suis [le guide VPS](VPS.md) quand l’instance locale est prête à être mise en ligne.

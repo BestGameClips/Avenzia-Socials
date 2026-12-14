@@ -1,0 +1,8 @@
+{
+    auto_https disable_redirects
+}
+
+https://{$AVENZIA_LAN_HOST}:3443 {
+    tls internal
+    reverse_proxy web:3000
+}

@@ -1,0 +1,16 @@
+services:
+  ios-https:
+    image: caddy:2.10.2-alpine
+    environment:
+      AVENZIA_LAN_HOST: ${AVENZIA_LAN_HOST:?Set AVENZIA_LAN_HOST to the PC LAN IPv4 address}
+    ports:
+      - "${AVENZIA_LAN_HOST}:3443:3443"
+    volumes:
+      - ./infrastructure/caddy/ios-local.Caddyfile:/etc/caddy/Caddyfile:ro
+      - ios-tls-data:/data
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  ios-tls-data:
