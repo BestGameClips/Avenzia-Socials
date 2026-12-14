@@ -1,6 +1,6 @@
-**/target/
-**/node_modules/
-**/gen/
-**/data/
+/dist/
+/node_modules/
 .env
-*.keystore
+*.jks
+*.p12
+*.mobileprovision

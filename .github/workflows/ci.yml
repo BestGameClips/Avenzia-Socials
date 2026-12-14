@@ -1,0 +1,18 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, 'codex/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  integration:
+    uses: ./.github/workflows/integration-tests.yml
+  cms:
+    uses: ./.github/workflows/build-cms.yml
+  security:
+    uses: ./.github/workflows/security.yml

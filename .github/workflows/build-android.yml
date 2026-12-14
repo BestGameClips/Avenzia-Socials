@@ -1,0 +1,60 @@
+name: Flutter Android
+on:
+  workflow_dispatch:
+    inputs:
+      signed:
+        description: Créer un APK et un AAB avec le keystore Avenzia
+        type: boolean
+        default: false
+  workflow_call:
+  pull_request:
+    paths: ['apps/mobile/**', '.github/workflows/build-android.yml']
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: subosito/flutter-action@835556bdbcaad4a6dc140fd68af2662b10a53df4
+        with:
+          flutter-version: '3.44.5'
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - if: github.event_name != 'workflow_dispatch' || !inputs.signed
+        run: flutter build apk --debug
+      - if: github.event_name != 'workflow_dispatch' || !inputs.signed
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: avenzia-android-debug
+          path: apps/mobile/build/app/outputs/flutter-apk/app-debug.apk
+          if-no-files-found: error
+      - if: github.event_name == 'workflow_dispatch' && inputs.signed
+        env:
+          KEYSTORE_B64: ${{ secrets.AVENZIA_ANDROID_KEYSTORE_B64 }}
+          AVENZIA_ANDROID_STORE_PASSWORD: ${{ secrets.AVENZIA_ANDROID_STORE_PASSWORD }}
+          AVENZIA_ANDROID_KEY_ALIAS: ${{ secrets.AVENZIA_ANDROID_KEY_ALIAS }}
+          AVENZIA_ANDROID_KEY_PASSWORD: ${{ secrets.AVENZIA_ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          export AVENZIA_ANDROID_STORE_FILE="$RUNNER_TEMP/avenzia-release.jks"
+          trap 'rm -f "$AVENZIA_ANDROID_STORE_FILE"' EXIT
+          test -n "$KEYSTORE_B64"
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$AVENZIA_ANDROID_STORE_FILE"
+          flutter build apk --release --build-name 0.1.0
+          flutter build appbundle --release --build-name 0.1.0
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -1)
+          "$apksigner" verify --verbose build/app/outputs/flutter-apk/app-release.apk
+          jarsigner -verify build/app/outputs/bundle/release/app-release.aab
+      - if: github.event_name == 'workflow_dispatch' && inputs.signed
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: avenzia-android-signed
+          path: |
+            apps/mobile/build/app/outputs/flutter-apk/app-release.apk
+            apps/mobile/build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error

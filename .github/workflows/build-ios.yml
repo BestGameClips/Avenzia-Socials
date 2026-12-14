@@ -1,0 +1,28 @@
+name: Flutter iOS
+on:
+  workflow_dispatch:
+  workflow_call:
+  pull_request:
+    paths: ['apps/mobile/**', '.github/workflows/build-ios.yml']
+permissions:
+  contents: read
+jobs:
+  simulator:
+    runs-on: macos-15
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: subosito/flutter-action@835556bdbcaad4a6dc140fd68af2662b10a53df4
+        with:
+          flutter-version: '3.44.5'
+          channel: stable
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter build ios --simulator --build-name 0.1.0
+      - run: ditto -c -k --keepParent build/ios/iphonesimulator/Runner.app "$RUNNER_TEMP/Avenzia-iOS-Simulator.zip"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: avenzia-ios-simulator
+          path: ${{ runner.temp }}/Avenzia-iOS-Simulator.zip
+          if-no-files-found: error
