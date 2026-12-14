@@ -74,12 +74,12 @@ jobs:
               s=p.read_text()
               import re
               s=re.sub(r'CODE_SIGN_STYLE = [^;]+;', 'CODE_SIGN_STYLE = Manual;', s)
-              s=s.replace('buildSettings = {', 'buildSettings = {\n CODE_SIGNING_ALLOWED = NO;\n CODE_SIGNING_REQUIRED = NO;')
+              s=s.replace('buildSettings = {', 'buildSettings = {\n CODE_SIGNING_ALLOWED = NO;\n CODE_SIGNING_REQUIRED = NO;\n ENABLE_DEBUG_DYLIB = NO;')
               p.write_text(s)
           PY
           export CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
           set +e
-          npx tauri ios build --debug --target aarch64 --ci 2>&1 | tee /tmp/avenzia-ios-build.log
+          npx tauri ios build --target aarch64 --ci 2>&1 | tee /tmp/avenzia-ios-build.log
           BUILD_STATUS=${PIPESTATUS[0]}
           set -e
           if [ "$BUILD_STATUS" -ne 0 ]; then
@@ -91,7 +91,7 @@ jobs:
           EXEC=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Info.plist")
           test -s "$APP/$EXEC"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Info.plist")" = com.avenzia.social
-          lipo -verify_arch arm64 "$APP/$EXEC"
+          lipo "$APP/$EXEC" -verify_arch arm64
           /usr/libexec/PlistBuddy -c 'Print CFBundleSupportedPlatforms:0' "$APP/Info.plist" | grep -x iPhoneOS
           mkdir -p Payload
           ditto "$APP" "Payload/Avenzia Social.app"
