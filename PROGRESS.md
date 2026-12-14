@@ -32,3 +32,9 @@ La [pull request de remplacement](https://github.com/BestGameClips/Avenzia-Socia
 Suivre PLAN.md et les critères de la section 94. L’alpha publique exige des tests d’installation Windows et Android, des échanges sur les clients compilés et les signatures de distribution. Les secrets de signature de distribution Android et les certificats et profils Apple n’ont pas été fournis à l’environnement de travail.
 
 Les rôles granulaires, la modération avancée, les vérifications de compte, les notifications push, les groupes privés, les médias, le vocal, les mises à jour signées et l’écosystème sont prévus dans les étapes suivantes. Les artefacts disponibles sont des builds de test.
+
+## Développement local et installation sur iPhone
+
+- Docker Compose démarre Laravel et MariaDB sur le PC. Vérifications dans Chromium après une installation neuve et après redémarrage, avec échange Web/API et conservation de l’instance.
+- L’APK Android debug accepte l’adresse hôte de l’émulateur. Compilation GitHub Actions et inspection locale du manifeste vérifiées. L’installation sur l’émulateur du PC reste à faire.
+- La passerelle HTTPS LAN et la page Safari `/ios` sont prévues pour AltStore. L’installation et la signature personnelle se font sur l’iPhone avec AltServer. [Guide local](docs/LOCAL.md) · [Guide iPhone](docs/IOS-ALTSTORE.md) · [Préparer le VPS](docs/VPS.md)

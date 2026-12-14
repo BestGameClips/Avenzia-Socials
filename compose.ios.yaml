@@ -3,6 +3,8 @@ services:
     image: caddy:2.10.2-alpine
     environment:
       AVENZIA_LAN_HOST: ${AVENZIA_LAN_HOST:?Set AVENZIA_LAN_HOST to the PC LAN IPv4 address}
+      NO_PROXY: web
+      no_proxy: web
     ports:
       - "${AVENZIA_LAN_HOST}:3443:3443"
     volumes:

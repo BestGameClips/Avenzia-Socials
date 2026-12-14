@@ -1,8 +1,10 @@
 {
-    auto_https disable_redirects
+	auto_https disable_redirects
+	default_sni {$AVENZIA_LAN_HOST}
+	skip_install_trust
 }
 
 https://{$AVENZIA_LAN_HOST}:3443 {
-    tls internal
-    reverse_proxy web:3000
+	tls internal
+	reverse_proxy web:3000
 }
