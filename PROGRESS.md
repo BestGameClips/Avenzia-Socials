@@ -2,7 +2,7 @@
 
 ## Remplacement du prototype
 
-La branche `codex/avenzia-alpha` part de `30b8b19` et remplace les fichiers du prototype Rust/SQLite et des anciens clients. Le système de référence est Laravel 12, PHP 8.3+ et MySQL/MariaDB. Le cahier des charges original est conservé dans SPECIFICATION.md.
+La [pull request de remplacement](https://github.com/BestGameClips/Avenzia-Socials/pull/1) a intégré le nouveau projet à `main` via le commit `a7092a8`. Elle remplace le prototype Rust/SQLite et les anciens clients. Le commit historique de départ est `30b8b19`. Le système de référence est Laravel 12, PHP 8.3+ et MySQL/MariaDB. Le cahier des charges original est conservé dans SPECIFICATION.md.
 
 ## Implémentation
 
@@ -22,13 +22,13 @@ La branche `codex/avenzia-alpha` part de `30b8b19` et remplace les fichiers du p
 | Chromium | Installation via l’assistant, panel, échange Web vers client API puis retour par polling, thème persistant, largeur mobile et déconnexion |
 | Contrat | OpenAPI 3.1 validé avec Redocly |
 | Workflows | Syntaxe vérifiée avec actionlint |
-| Flutter | Analyse sans erreur et 3 tests réussis. APK local compilé et signature debug v2 vérifiée. |
-| CMS | ZIP de production vérifié par `unzip -t` |
-| Windows | Ressources Tauri compilées avec Node. Le contrôle Cargo Linux s’arrête sur les dépendances graphiques système. L’EXE reste à vérifier sur un runner Windows. |
-| iOS | Build simulateur et ZIP réussis sur le runner macOS. Validation de la cible iPhone physique lancée ensuite. IPA conditionné à la signature Apple. |
+| Flutter | Analyse sans erreur et 3 tests réussis. APK debug compilé en local et dans GitHub Actions, signature v2 vérifiée en local. [Build Android](https://github.com/BestGameClips/Avenzia-Socials/actions/runs/49307041245) |
+| CMS | ZIP avec ses dépendances et ressources vérifié par `unzip -t` et SHA-256. Paquet GitHub Actions généré sous PHP 8.3. [Build CMS](https://github.com/BestGameClips/Avenzia-Socials/actions/runs/49307041063) |
+| Windows | Tests Cargo réussis sur Windows et installateur NSIS EXE produit. Installation sur poste utilisateur à valider. [Build Windows](https://github.com/BestGameClips/Avenzia-Socials/actions/runs/49307041056) |
+| iOS | Build du simulateur et compilation ARM64 pour iPhone physique vérifiés sous macOS. IPA conditionné à la signature Apple. [Build iOS](https://github.com/BestGameClips/Avenzia-Socials/actions/runs/49307988705) |
 
 ## Périmètre restant
 
-Suivre PLAN.md et les critères de la section 94. L’alpha publique exige des tests d’installation Windows et Android, un build iOS vérifié et des échanges avec les clients compilés. Les secrets de signature de distribution Android et les certificats et profils Apple n’ont pas été fournis à l’environnement de travail.
+Suivre PLAN.md et les critères de la section 94. L’alpha publique exige des tests d’installation Windows et Android, des échanges sur les clients compilés et les signatures de distribution. Les secrets de signature de distribution Android et les certificats et profils Apple n’ont pas été fournis à l’environnement de travail.
 
-Les rôles granulaires, la modération avancée, les vérifications de compte, les notifications push, les groupes privés, les médias, le vocal, les mises à jour signées et l’écosystème sont prévus dans les étapes suivantes. Aucune release alpha n’est publiée.
+Les rôles granulaires, la modération avancée, les vérifications de compte, les notifications push, les groupes privés, les médias, le vocal, les mises à jour signées et l’écosystème sont prévus dans les étapes suivantes. Les artefacts disponibles sont des builds de test.
